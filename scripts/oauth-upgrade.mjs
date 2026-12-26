@@ -29,14 +29,17 @@ try {
   const setup=(await import(pathToFileURL(join(root,'index.ts')))).default;
   const shared=setup({settings:admin,require:()=>({authorizationCode:options=>options})});
   const read=cid=>one('SELECT * FROM connections WHERE id=?',cid);
-  for(const id of ['google-docs','google-drive','google-sheets']){
+  for(const id of ['google-docs','google-drive','google-sheets','google-calendar']){
     const path='plugins/'+id,dir=join(root,path);
-    const from=git('rev-parse',id+'-v1.2.0^{commit}'),to=git('rev-parse',id+'-v2.0.0^{commit}');
+    const calendar=id==='google-calendar';
+    const from=git('rev-parse',id+(calendar?'-v1.3.0':'-v1.2.0')+'^{commit}'),to=calendar?'b'.repeat(40):git('rev-parse',id+'-v2.0.0^{commit}');
     const old=JSON.parse(git('show',from+':'+path+'/plugin.json'));
+    if(calendar) for(const file of ['contracts.ts','calendar-schema.ts','calendar-v1.json'])
+      writeFileSync(join(root,file),git('show',from+':'+path+'/'+file));
     writeFileSync(join(root,id+'.ts'),git('show',from+':'+path+'/index.ts'));
     const legacy=(await import(pathToFileURL(join(root,id+'.ts')))).default({require:()=>shared.exports}).services[0].authMethods[0];
     mkdirSync(dir,{recursive:true});
-    for(const file of ['plugin.json','isolated.ts']) writeFileSync(join(dir,file),execFileSync('git',['show',to+':'+path+'/'+file]));
+    for(const file of ['plugin.json','isolated.ts',...(calendar?['operations.ts']:[])]) writeFileSync(join(dir,file),calendar?readFileSync(join(path,file)):execFileSync('git',['show',to+':'+path+'/'+file]));
     const manifest=JSON.parse(readFileSync(join(dir,'plugin.json')));
     const target={...source,path,commit:to};
     const pkg=isolatedPackage(dir,manifest,target);
@@ -89,6 +92,36 @@ try {
       assert.equal(req.headers.get('authorization'),'Bearer renewed');
       assert.equal(result.credentials.refreshToken,creds.refreshToken);
       await assert.rejects(inspectHost(pin,cid));
+      if(calendar) {
+        const {isolatedInstance}=await load('plugins/sandbox/instance');
+        const instance=await isolatedInstance({id,manifest,dir,source:target},undefined,undefined,installed[fields[1].key],installed[fields[0].key]);
+        try {
+          const contracts=instance.services[0].contracts;
+          const calls=[];
+          const ctx={connection:{...conn,id:cid,serviceId:id},signal:new AbortController().signal,
+            checkAccess:async()=>{},request:async req=>{
+              calls.push(req);
+              assert(!JSON.stringify(req).includes('fixture-'));
+              if(req.method==='DELETE')return new Response(null,{status:204});
+              return Response.json({items:[{id:'one',summary:'Test',accessRole:'owner'}],nextPageToken:'ü'});
+            }};
+          const names=await contracts.available(ctx.connection);
+          const invoke=(name,input)=>contracts.operations['calendar.'+name].invoke(input,ctx);
+          const list=await invoke('calendars.list',{});
+          assert.equal(list.items[0].id,'one');
+          assert.equal((await contracts.collect({},ctx)).events[0].event.type,'invalidated');
+          const remove=()=>invoke('events.delete',{calendarId:'one',id:'two',version:'v1'});
+          if(cfg.access==='readonly'){
+            assert(!names.includes('calendar.events.delete'));
+            await assert.rejects(remove());
+            assert.equal(calls.length,2);
+          }else{
+            assert.equal((await remove()).status,'accepted');
+            assert.equal(calls.at(-1).url,rule.origin+'/calendar/v3/calendars/one/events/two?sendUpdates=none');
+            assert.equal(new Headers(calls.at(-1).headers).get('if-match'),'v1');
+          }
+        }finally{await instance.dispose?.();}
+      }
     }
     console.log(id,rows.length,'fixed access upgrades and refreshes passed');
   }

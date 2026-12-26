@@ -7,6 +7,16 @@ services: [google-calendar]
 
 Enable shared contracts on Switchboard to use Calendar v1 with an existing calendar connection.
 
+Review the Calendar network permission before installing. Choose read-only
+access to list calendars and read events. Choose full access only if you need to
+create, edit or delete events. Switchboard sends the credentials to Google and
+passes the approved operation response to the isolated adapter.
+
+For upgrades, keep the previous Google application settings until your
+administrator has reviewed the connection migration. If the application,
+account or scopes cannot be verified, sign in again. Start a new list request
+instead of reusing a cursor from the old adapter.
+
 Capabilities require actual granted Calendar scopes and respect a read-only
 connection binding. Calendar list results also report individual calendar write
 access. Event snapshots expand recurring occurrences within an explicit time
