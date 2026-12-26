@@ -1,7 +1,7 @@
 {
   "id": "gmail",
   "name": "Gmail",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "description": "Read and send email from Gmail accounts.",
   "icon": "icon.svg",
   "main": "index.ts",

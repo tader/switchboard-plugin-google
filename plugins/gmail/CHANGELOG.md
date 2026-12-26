@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/tader/switchboard-plugin-google/compare/gmail-v1.4.0...gmail-v2.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* isolate Google, Calendar and Gmail with reviewed OAuth upgrades ([#18](https://github.com/tader/switchboard-plugin-google/issues/18))
+
+### Features
+
+* isolate Google, Calendar and Gmail with reviewed OAuth upgrades ([#18](https://github.com/tader/switchboard-plugin-google/issues/18)) ([86a5d6b](https://github.com/tader/switchboard-plugin-google/commit/86a5d6b99b4fcb7e1e35d8f18face54f7c6afa1b))
+
 ## [1.4.0](https://github.com/tader/switchboard-plugin-google/compare/gmail-v1.3.1...gmail-v1.4.0) (2026-11-26)
 
 
