@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/tader/switchboard-plugin-google/compare/google-keep-v1.2.0...google-keep-v1.3.0) (2026-12-26)
+
+
+### Features
+
+* isolate Google Keep with host-managed service accounts ([#16](https://github.com/tader/switchboard-plugin-google/issues/16)) ([60a7bbf](https://github.com/tader/switchboard-plugin-google/commit/60a7bbf52903d1cb366fca1478d8d647bd57110b))
+
 ## [1.2.0](https://github.com/tader/switchboard-plugin-google/compare/google-keep-v1.1.0...google-keep-v1.2.0) (2026-10-14)
 
 
