@@ -3,11 +3,51 @@
   "name": "Google Docs",
   "version": "1.2.0",
   "description": "Read and edit Google Docs documents.",
-  "dependencies": [
-    "google"
-  ],
   "icon": "icon.svg",
-  "dependencyVersions": {
-    "google": "^1.0.0"
+  "main": "isolated.ts",
+  "permissions": {
+    "version": 1,
+    "required": [
+      {
+        "type": "network.http",
+        "rules": [
+          {
+            "origin": "https://docs.googleapis.com",
+            "path": "/v1/documents",
+            "methods": [
+              "GET",
+              "POST"
+            ],
+            "hostApi": {
+              "identityOrigin": "https://openidconnect.googleapis.com",
+              "identityPath": "/v1/userinfo",
+              "reference": {
+                "url": "https://api.apis.guru/v2/specs/googleapis.com/docs/v1/openapi.json",
+                "format": "json"
+              },
+              "signIn": {
+                "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+                "tokenUrl": "https://oauth2.googleapis.com/token",
+                "confidential": true,
+                "offlineConsent": true,
+                "scopes": [
+                  "openid"
+                ],
+                "access": [
+                  {
+                    "scope": "https://www.googleapis.com/auth/documents.readonly",
+                    "readOnly": true
+                  },
+                  {
+                    "scope": "https://www.googleapis.com/auth/documents"
+                  }
+                ]
+              },
+              "absolutePaths": true
+            }
+          }
+        ]
+      }
+    ]
   }
 }
