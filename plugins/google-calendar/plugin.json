@@ -3,11 +3,267 @@
   "name": "Google Calendar",
   "version": "1.3.0",
   "description": "Calendars and events.",
-  "dependencies": [
-    "google"
-  ],
   "icon": "icon.svg",
-  "dependencyVersions": {
-    "google": "^1.0.0"
+  "main": "isolated.ts",
+  "modules": [
+    "operations.ts"
+  ],
+  "permissions": {
+    "version": 1,
+    "required": [
+      {
+        "type": "network.http",
+        "rules": [
+          {
+            "origin": "https://www.googleapis.com",
+            "path": "/calendar/v3",
+            "methods": [
+              "GET",
+              "POST",
+              "PATCH",
+              "PUT",
+              "DELETE"
+            ],
+            "hostApi": {
+              "identityOrigin": "https://openidconnect.googleapis.com",
+              "identityPath": "/v1/userinfo",
+              "reference": {
+                "url": "https://api.apis.guru/v2/specs/googleapis.com/calendar/v3/openapi.json",
+                "format": "json"
+              },
+              "signIn": {
+                "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+                "tokenUrl": "https://oauth2.googleapis.com/token",
+                "confidential": true,
+                "offlineConsent": true,
+                "scopes": [
+                  "openid"
+                ],
+                "access": [
+                  {
+                    "scope": "https://www.googleapis.com/auth/calendar.readonly",
+                    "readOnly": true,
+                    "level": "readonly"
+                  },
+                  {
+                    "scope": "https://www.googleapis.com/auth/calendar",
+                    "level": "full"
+                  }
+                ]
+              },
+              "contracts": {
+                "operations": [
+                  {
+                    "name": "calendar.calendars.list",
+                    "access": [
+                      "readonly",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://www.googleapis.com",
+                        "path": "/calendar/v3/users/me/calendarList",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "query": [
+                          "maxResults",
+                          "minAccessRole",
+                          "pageToken"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "calendar.events.list",
+                    "access": [
+                      "readonly",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://www.googleapis.com",
+                        "path": "/calendar/v3/calendars/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://www.googleapis.com",
+                        "path": "/calendar/v3/calendars/{id}/events",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "query": [
+                          "singleEvents",
+                          "showDeleted",
+                          "timeMin",
+                          "timeMax",
+                          "orderBy",
+                          "maxResults",
+                          "pageToken"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "calendar.events.get",
+                    "access": [
+                      "readonly",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://www.googleapis.com",
+                        "path": "/calendar/v3/calendars/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://www.googleapis.com",
+                        "path": "/calendar/v3/calendars/{id}/events/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "calendar.events.create",
+                    "access": [
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://www.googleapis.com",
+                        "path": "/calendar/v3/calendars/{id}/events",
+                        "methods": [
+                          "POST"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "fixed": {
+                          "sendUpdates": "none"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "name": "calendar.events.update",
+                    "access": [
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://www.googleapis.com",
+                        "path": "/calendar/v3/calendars/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://www.googleapis.com",
+                        "path": "/calendar/v3/calendars/{id}/events/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://www.googleapis.com",
+                        "path": "/calendar/v3/calendars/{id}/events/{id}",
+                        "methods": [
+                          "PATCH"
+                        ],
+                        "headers": [
+                          "content-type",
+                          "if-match"
+                        ],
+                        "fixed": {
+                          "sendUpdates": "none"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "name": "calendar.events.delete",
+                    "access": [
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://www.googleapis.com",
+                        "path": "/calendar/v3/calendars/{id}/events/{id}",
+                        "methods": [
+                          "DELETE"
+                        ],
+                        "headers": [
+                          "content-type",
+                          "if-match"
+                        ],
+                        "fixed": {
+                          "sendUpdates": "none"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "name": "collect",
+                    "access": [
+                      "readonly",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://www.googleapis.com",
+                        "path": "/calendar/v3/users/me/calendarList",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "query": [
+                          "maxResults",
+                          "minAccessRole",
+                          "pageToken"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "preview": {
+                "path": "/calendar/v3/colors",
+                "field": "updated",
+                "limit": 32
+              }
+            }
+          }
+        ]
+      }
+    ]
   }
 }

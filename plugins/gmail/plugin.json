@@ -3,11 +3,857 @@
   "name": "Gmail",
   "version": "1.4.0",
   "description": "Read and send email from Gmail accounts.",
-  "dependencies": [
-    "google"
-  ],
   "icon": "icon.svg",
-  "dependencyVersions": {
-    "google": "^1.0.0"
+  "main": "index.ts",
+  "modules": [
+    "contracts.ts",
+    "email-schema.ts",
+    "email-v1.json",
+    "mime.ts",
+    "signed-cursors.ts",
+    "vendor/postal-mime/address-parser.js",
+    "vendor/postal-mime/base64-decoder.js",
+    "vendor/postal-mime/base64-encoder.js",
+    "vendor/postal-mime/chunk-writer.js",
+    "vendor/postal-mime/decode-strings.js",
+    "vendor/postal-mime/errors.js",
+    "vendor/postal-mime/html-entities.js",
+    "vendor/postal-mime/mime-node.js",
+    "vendor/postal-mime/otp-token.js",
+    "vendor/postal-mime/pass-through-decoder.js",
+    "vendor/postal-mime/postal-mime.js",
+    "vendor/postal-mime/qp-decoder.js",
+    "vendor/postal-mime/text-format.js",
+    "vendor/postal-mime/types.js"
+  ],
+  "permissions": {
+    "version": 1,
+    "required": [
+      {
+        "type": "network.http",
+        "rules": [
+          {
+            "origin": "https://gmail.googleapis.com",
+            "path": "/gmail/v1/users/me",
+            "methods": [
+              "GET",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ],
+            "hostApi": {
+              "identityOrigin": "https://openidconnect.googleapis.com",
+              "identityPath": "/v1/userinfo",
+              "preview": {
+                "path": "/gmail/v1/users/me/labels/INBOX",
+                "field": "type",
+                "limit": 32
+              },
+              "reference": {
+                "url": "https://api.apis.guru/v2/specs/googleapis.com/gmail/v1/openapi.json",
+                "format": "json"
+              },
+              "signIn": {
+                "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+                "tokenUrl": "https://oauth2.googleapis.com/token",
+                "confidential": true,
+                "offlineConsent": true,
+                "scopes": [
+                  "openid"
+                ],
+                "access": [
+                  {
+                    "level": "readonly",
+                    "scope": "https://www.googleapis.com/auth/gmail.readonly",
+                    "readOnly": true
+                  },
+                  {
+                    "level": "send",
+                    "scope": "https://www.googleapis.com/auth/gmail.send",
+                    "additional": [
+                      "https://www.googleapis.com/auth/gmail.readonly"
+                    ],
+                    "writes": [
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/messages/send"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/drafts/send"
+                      }
+                    ]
+                  },
+                  {
+                    "level": "modify",
+                    "scope": "https://www.googleapis.com/auth/gmail.modify",
+                    "writes": [
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/messages/send"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/drafts/send"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/messages"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/messages/import"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/messages/batchModify"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/messages/{id}/modify"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/messages/{id}/trash"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/messages/{id}/untrash"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/threads/{id}/modify"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/threads/{id}/trash"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/threads/{id}/untrash"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/labels"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/drafts"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/watch"
+                      },
+                      {
+                        "method": "POST",
+                        "path": "/gmail/v1/users/me/stop"
+                      },
+                      {
+                        "method": "PUT",
+                        "path": "/gmail/v1/users/me/drafts/{id}"
+                      },
+                      {
+                        "method": "PUT",
+                        "path": "/gmail/v1/users/me/labels/{id}"
+                      },
+                      {
+                        "method": "PATCH",
+                        "path": "/gmail/v1/users/me/labels/{id}"
+                      },
+                      {
+                        "method": "DELETE",
+                        "path": "/gmail/v1/users/me/drafts/{id}"
+                      },
+                      {
+                        "method": "DELETE",
+                        "path": "/gmail/v1/users/me/labels/{id}"
+                      }
+                    ]
+                  },
+                  {
+                    "level": "full",
+                    "scope": "https://mail.google.com/"
+                  }
+                ]
+              },
+              "absolutePaths": true,
+              "contracts": {
+                "storage": true,
+                "operations": [
+                  {
+                    "name": "email.mailboxes.list",
+                    "access": [
+                      "readonly",
+                      "send",
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/labels",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true
+                  },
+                  {
+                    "name": "email.messages.get",
+                    "access": [
+                      "readonly",
+                      "send",
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "fixed": {
+                          "format": "full"
+                        }
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}/attachments/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true
+                  },
+                  {
+                    "name": "email.messages.list",
+                    "access": [
+                      "readonly",
+                      "send",
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/labels",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "query": [
+                          "maxResults",
+                          "pageToken",
+                          "labelIds",
+                          "q"
+                        ],
+                        "fixed": {
+                          "includeSpamTrash": "true"
+                        }
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "fixed": {
+                          "format": "full"
+                        }
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}/attachments/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true
+                  },
+                  {
+                    "name": "email.messages.update",
+                    "access": [
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}/modify",
+                        "methods": [
+                          "POST"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true,
+                    "omit": [
+                      {
+                        "backend": "api",
+                        "fields": [
+                          "ifVersion"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "email.messages.move",
+                    "access": [
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/labels",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "fixed": {
+                          "format": "minimal"
+                        }
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}/modify",
+                        "methods": [
+                          "POST"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true,
+                    "omit": [
+                      {
+                        "backend": "api",
+                        "fields": [
+                          "ifVersion"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "email.messages.trash",
+                    "access": [
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}/trash",
+                        "methods": [
+                          "POST"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true,
+                    "omit": [
+                      {
+                        "backend": "api",
+                        "fields": [
+                          "ifVersion"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "email.messages.send",
+                    "access": [
+                      "send",
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/profile",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/send",
+                        "methods": [
+                          "POST"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true,
+                    "omit": [
+                      {
+                        "backend": "api",
+                        "fields": [
+                          "ifVersion"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "email.messages.reply",
+                    "access": [
+                      "send",
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "fixed": {
+                          "format": "raw"
+                        }
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/profile",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/send",
+                        "methods": [
+                          "POST"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true,
+                    "omit": [
+                      {
+                        "backend": "api",
+                        "fields": [
+                          "ifVersion"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "email.messages.forward",
+                    "access": [
+                      "send",
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "fixed": {
+                          "format": "raw"
+                        }
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/profile",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/send",
+                        "methods": [
+                          "POST"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true,
+                    "omit": [
+                      {
+                        "backend": "api",
+                        "fields": [
+                          "ifVersion"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "email.drafts.get",
+                    "access": [
+                      "readonly",
+                      "send",
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/drafts/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "fixed": {
+                          "format": "full"
+                        }
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}/attachments/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true
+                  },
+                  {
+                    "name": "email.drafts.list",
+                    "access": [
+                      "readonly",
+                      "send",
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/drafts",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "query": [
+                          "maxResults",
+                          "pageToken"
+                        ]
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/drafts/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "fixed": {
+                          "format": "full"
+                        }
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}/attachments/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true
+                  },
+                  {
+                    "name": "email.drafts.create",
+                    "access": [
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/profile",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/drafts",
+                        "methods": [
+                          "POST"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true,
+                    "omit": [
+                      {
+                        "backend": "api",
+                        "fields": [
+                          "ifVersion"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "email.drafts.update",
+                    "access": [
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/drafts/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "fixed": {
+                          "format": "raw"
+                        }
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/profile",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/drafts/{id}",
+                        "methods": [
+                          "PUT"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true,
+                    "omit": [
+                      {
+                        "backend": "api",
+                        "fields": [
+                          "ifVersion"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "email.drafts.delete",
+                    "access": [
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/drafts/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "fixed": {
+                          "format": "full"
+                        }
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}/attachments/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/drafts/{id}",
+                        "methods": [
+                          "DELETE"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true,
+                    "omit": [
+                      {
+                        "backend": "api",
+                        "fields": [
+                          "ifVersion"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "email.drafts.send",
+                    "access": [
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/drafts/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ],
+                        "fixed": {
+                          "format": "full"
+                        }
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/messages/{id}/attachments/{id}",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      },
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/drafts/send",
+                        "methods": [
+                          "POST"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ],
+                    "extended": true,
+                    "omit": [
+                      {
+                        "backend": "api",
+                        "fields": [
+                          "ifVersion"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "collect",
+                    "access": [
+                      "readonly",
+                      "send",
+                      "modify",
+                      "full"
+                    ],
+                    "routes": [
+                      {
+                        "origin": "https://gmail.googleapis.com",
+                        "path": "/gmail/v1/users/me/profile",
+                        "methods": [
+                          "GET"
+                        ],
+                        "headers": [
+                          "content-type"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
   }
 }

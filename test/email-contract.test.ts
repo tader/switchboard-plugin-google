@@ -4,12 +4,14 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { Ajv } from "ajv";
-import { createContracts, project } from "../plugins/gmail/contracts.ts";
+import { Cursors } from "../plugins/gmail/cursors.ts";
+import { operationsFor, project } from "../plugins/gmail/contracts.ts";
 import { compose, parse } from "../plugins/gmail/mime.ts";
 import type {
   ContractContext,
   ContractRequest,
 } from "../plugins/gmail/types/api.d.ts";
+const createContracts = (root: string) => operationsFor(new Cursors(root));
 const ajv = new Ajv({ strict: false });
 const response = (body: unknown, status = 200, headers = {}) =>
   new Response(status === 204 ? null : JSON.stringify(body), {

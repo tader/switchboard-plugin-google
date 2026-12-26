@@ -27,7 +27,7 @@ is a conflict. Gmail system label IDs are fixed and user labels are `Label_*`, s
 the ID names no real label; if the account ever reports a label `ARCHIVE`, that
 label is used as-is and no synthetic collection is added. Label directories are
 snapshots; message/draft pages state whether all accessible pages are included.
-Signed cursors bind connection/account/query and survive adapter restart. They
+Signed cursors bind the connection, account and query. The key stays in private storage for that connection and survives restart. Start a new list after restoring a backup. They
 cannot be edited to select another query. Collection and message reads do not mark
 messages read. The default all-message scope includes spam/trash.
 
@@ -46,8 +46,10 @@ write. Raw MIME edit/forward parsing is bounded at 16 MiB, 1,000 parts and 32 ne
 levels; unsupported content fails explicitly. No attachment upload API is advertised.
 
 All writes require the core's durable idempotency key. There is one provider write
-per operation after preflight reads. The core stores intent before dispatch;
-accepted/uncertain results never automatically resend. A send receipt records API
+per operation after preflight reads. An explicit HTTP 429 can allow up to three
+retries with the same write. Transport errors and ambiguous failures do not
+trigger a retry. The core stores intent before dispatch and
+never automatically resends after an accepted or uncertain result. A send receipt records API
 acceptance, not recipient delivery. Provider bodies and MIME are absent from common
 receipts, change events and audit entries.
 
@@ -55,6 +57,11 @@ Reconciliation makes an authenticated profile request and emits broad metadata
 invalidation. This is polling, not native Gmail push. The core bounds work by client
 activity and pauses on terminal authentication. Resource-specific 403 responses
 stay permission errors and do not pause the whole account.
+
+The isolated worker can read the operation-specific results approved at
+installation, including message contents and attachments. Tokens stay in
+Switchboard. Contract work is bounded to 30 seconds, 256 calls, 25 MiB per
+message and 64 MiB total transfer. Reduce the page size for large mailboxes.
 
 ## API references
 
