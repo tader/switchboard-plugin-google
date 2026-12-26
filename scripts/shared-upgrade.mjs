@@ -1,3 +1,4 @@
+import './deny-network.mjs';
 // Offline only. Run at the repository root with the release tags and SWITCHBOARD_CORE available.
 import {execFileSync} from 'node:child_process';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
@@ -104,6 +105,17 @@ try {
     groups.push(group);
   }
   globalThis.fetch=async()=>{throw Error('Unexpected fetch')};
+  // Repeat with the application recovered from the retired helper's exact transition.
+  if(process.env.ARCHIVED_HELPER==='1'){
+    const previous={manifest:JSON.parse(git('show',helper.commit+':'+helper.path+'/plugin.json')),
+      source:{...source,path:helper.path,commit:helper.commit}};
+    const next={manifest:JSON.parse(readFileSync(join(helper.path,'plugin.json'))),
+      source:{...source,path:helper.path,commit:git('rev-parse','HEAD')}};
+    run('UPDATE plugins SET source=?,settings_enc=? WHERE id=?',JSON.stringify(next.source),
+      protectSettings(previous,next,encrypt(admin)),helper.id);
+    for(const app of apps)for(const {pin,group} of app.rows)if(!group.personal)
+      pin.fixedAccess.application={...helper,archivedBy:next.source.commit};
+  }
   for(const {id,old,from,target,manifest,rows,rule,pkg} of apps) {
     plugins.services.delete(id);
     const settings=protectSettings({manifest:old,source:{...target,commit:from}},{manifest,source:target},null,rows.map(r=>connectionStamp(r.original)));
@@ -111,6 +123,10 @@ try {
     for(const {cid,pin,original,group} of rows) {
       const {fixedAccess}=pin;
       const reject=change=>assert.rejects(inspectHost({...pin,fixedAccess:{...fixedAccess,...change}},cid));
+      if(fixedAccess.application.archivedBy) {
+        await reject({application:helper});
+        await reject({application:{...helper,archivedBy:'0'.repeat(40)}});
+      }
       await reject({shared:undefined});
       await reject({shared:{...fixedAccess.shared,service:'google-drive'}});
       await reject({shared:{...fixedAccess.shared,path:rule.path+'/other'}});

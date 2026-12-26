@@ -1,4 +1,4 @@
-import './gmail-offline.mjs';
+import './deny-network.mjs';
 // Local Deno, real package approval, host authorization and proxy, synthetic transport.
 import assert from 'node:assert/strict';
 import {mkdtempSync,readFileSync,rmSync} from 'node:fs';

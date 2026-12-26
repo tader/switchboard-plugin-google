@@ -2,24 +2,35 @@
   "id": "google",
   "name": "Google",
   "version": "1.2.0",
-  "description": "Google sign-in for Google APIs. Other plugins build services such as Gmail on top of it.",
-  "dependencies": [
-    "oauth2"
-  ],
+  "description": "Use Google APIs with administrator-approved profiles, OAuth or a delegated service account.",
   "icon": "icon.svg",
-  "settings": [
-    {
-      "key": "clientId",
-      "label": "OAuth client ID",
-      "description": "From a \"Web application\" OAuth client in the Google Cloud console. Add Switchboard's redirect URI to it."
-    },
-    {
-      "key": "clientSecret",
-      "label": "OAuth client secret",
-      "type": "secret"
-    }
-  ],
-  "dependencyVersions": {
-    "oauth2": "^1.0.0"
+  "main": "index.ts",
+  "permissions": {
+    "version": 1,
+    "required": [
+      {
+        "type": "network.http",
+        "rules": [
+          {
+            "origin": "https://www.googleapis.com",
+            "path": "/",
+            "methods": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
+            "hostApi": {
+              "profiles": { "domain": "googleapis.com", "serviceAccounts": true },
+              "identityOrigin": "https://openidconnect.googleapis.com",
+              "identityPath": "/v1/userinfo",
+              "preview": { "path": "/drive/v3/files", "field": "kind", "limit": 32 },
+              "signIn": {
+                "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+                "tokenUrl": "https://oauth2.googleapis.com/token",
+                "confidential": true,
+                "offlineConsent": true,
+                "scopes": ["openid"]
+              }
+            }
+          }
+        ]
+      }
+    ]
   }
 }

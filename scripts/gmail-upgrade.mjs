@@ -1,4 +1,4 @@
-import './gmail-offline.mjs';
+import './deny-network.mjs';
 // Exercise the published legacy service and helper on a disposable offline database.
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
