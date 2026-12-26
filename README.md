@@ -1,6 +1,6 @@
 # Google
 
-Google sign-in for Google APIs. Other plugins build services such as Gmail on top of it.
+Install each service independently. Switchboard manages sign-in and keeps the credentials outside the isolated workers.
 
 Maintained independently from [Switchboard](https://github.com/tader/switchboard).
 
@@ -18,21 +18,23 @@ Open **Plugins → Community** to install individual plugins. Alternatively inst
 | Google Sheets | `plugins/google-sheets` |
 | Google Keep | `plugins/google-keep` |
 
-For isolated Docs, Drive or Sheets, install just the individual plugin on Switchboard 0.26.0 or later. Each uses its own OAuth client settings and connection. Other plugins in this repository still require separate review.
+Choose the individual service you need. Google APIs supports administrator-approved profiles. Gmail and Calendar use their own OAuth settings and scoped connections. Keep uses delegated service accounts.
 
 ## Existing installations
 
-When upgrading Docs, Drive or Sheets, register the Switchboard callback URL with your web client and save the client ID and secret in each plugin. Create replacement connections and update saved calls. Review any existing shared credentials before revoking them, as other connections may still use them.
+Before updating, back up the data directory and encryption key and review the current source, grant and account for each connection. Keep the existing Google application until dependent services have migrated. The offline host migration can preserve compatible connections with verified source records, including a reviewed shared credential or the most recent archived client settings. Check the original and new package commits independently. Never use fixture policies or a client from another source.
+
+If the previous version did not record the migration information, retain your backup. Configure the application and sign in again if required. Verify saved calls before retiring any old connection. Other connections may still use the same credentials.
 
 ## Setup guides
 
-- [oauth-client](plugins/google/docs/oauth-client.md)
+- [Google API profiles](plugins/google/docs/oauth-client.md)
+- [Gmail](plugins/gmail/docs/connection.md)
+- [Calendar](plugins/google-calendar/docs/contracts.md)
 
 ## Development
 
-Use Node.js 24 or newer. Run `npm ci` and `npm run check`. The plugin folder includes local type declarations, so development does not require a Switchboard checkout. Type imports are erased at runtime; shared helpers are provided by `ctx.require()` and the manifest declares compatible versions.
-
-Keep `plugin.json` and `package.json` versions in sync. Commit version changes before tagging a release; `gh release create` does not bump versions. Switchboard follows the branch, tag or commit selected during installation.
+Use Node.js 24 and run `npm ci`, `npm run check` and `npm test`. For offline integration tests, fetch the historical release tags and point `SWITCHBOARD_CORE` and `SWITCHBOARD_ROOT` at a compatible checkout with its dependencies installed. Run `npm run integration:email` and `npm run test:isolated`. Tests use synthetic accounts.
 
 ## Releases
 
@@ -44,7 +46,7 @@ The isolated Docs, Drive and Sheets plugins require independent OAuth sign-in. C
 
 ## Activity response previews
 
-Switchboard 0.17.0 can retain one top-level string (up to 32 UTF-8 bytes)
+Switchboard can retain one top-level string (up to 32 UTF-8 bytes)
 from the following exact, query-free HTTPS GET requests on a Google OAuth
 connection, subject to the server's activity preview retention setting.
 
