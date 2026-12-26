@@ -109,6 +109,8 @@ try {
           const invoke=(name,input)=>contracts.operations['calendar.'+name].invoke(input,ctx);
           const list=await invoke('calendars.list',{});
           assert.equal(list.items[0].id,'one');
+          await assert.rejects(invoke('calendars.list',{cursor:'invalid'}),{code:'invalid_cursor'});
+          assert.equal(instance.services[0].outputPreviews[0].path,'/calendar/v3/colors');
           assert.equal((await contracts.collect({},ctx)).events[0].event.type,'invalidated');
           const remove=()=>invoke('events.delete',{calendarId:'one',id:'two',version:'v1'});
           if(cfg.access==='readonly'){

@@ -21,8 +21,17 @@ export default async function invoke(worker: Worker, args: Args) {
     request: ({url, method, body, headers}) =>
       worker.http.fetch(url, {method, body, headers: Object.fromEntries(headers ?? [])}),
   } as ContractContext;
-  if (args.action === "collect") return contracts.collect!({checkpoint: args.checkpoint}, ctx);
-  if (args.action !== "contract" || !(await contracts.available!(ctx.connection)).includes(args.operation))
-    throw Error("Operation unavailable");
-  return contracts.operations[args.operation].invoke(args.input, ctx);
+  try {
+    if (args.action === "collect") return await contracts.collect!({checkpoint: args.checkpoint}, ctx);
+    if (args.action !== "contract" || !(await contracts.available!(ctx.connection)).includes(args.operation))
+      throw Error("Operation unavailable");
+    return await contracts.operations[args.operation].invoke(args.input, ctx);
+  } catch (error) {
+    if (!(error instanceof Error) || !("code" in error)) throw error;
+    const delay = "retryAfterMs" in error ? Number(error.retryAfterMs) : NaN;
+    return {
+      contractError: error.code,
+      retryAfterMs: Number.isFinite(delay) ? Math.min(86400000, Math.max(0, Math.ceil(delay))) : undefined,
+    };
+  }
 }
