@@ -1,5 +1,7 @@
 # Google
 
+Upgrade Switchboard to 0.29.0 or later before installing this release. Back up your data and review access before migrating existing connections.
+
 Install each service independently. Switchboard manages sign-in and keeps the credentials outside the isolated workers.
 
 Maintained independently from [Switchboard](https://github.com/tader/switchboard).

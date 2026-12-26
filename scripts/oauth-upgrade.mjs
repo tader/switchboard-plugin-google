@@ -33,14 +33,14 @@ try {
   for(const id of ['google-docs','google-drive','google-sheets','google-calendar']){
     const path='plugins/'+id,dir=join(root,path);
     const calendar=id==='google-calendar';
-    const from=git('rev-parse',id+(calendar?'-v1.3.0':'-v1.2.0')+'^{commit}'),to=calendar?'b'.repeat(40):git('rev-parse',id+'-v2.0.0^{commit}');
+    const from=git('rev-parse',id+(calendar?'-v1.3.0':'-v1.2.0')+'^{commit}'),to=git('rev-parse',calendar?'HEAD':id+'-v2.0.0^{commit}');
     const old=JSON.parse(git('show',from+':'+path+'/plugin.json'));
     if(calendar) for(const file of ['contracts.ts','calendar-schema.ts','calendar-v1.json'])
       writeFileSync(join(root,file),git('show',from+':'+path+'/'+file));
     writeFileSync(join(root,id+'.ts'),git('show',from+':'+path+'/index.ts'));
     const legacy=(await import(pathToFileURL(join(root,id+'.ts')))).default({require:()=>shared.exports}).services[0].authMethods[0];
     mkdirSync(dir,{recursive:true});
-    for(const file of ['plugin.json','isolated.ts',...(calendar?['operations.ts']:[])]) writeFileSync(join(dir,file),calendar?readFileSync(join(path,file)):execFileSync('git',['show',to+':'+path+'/'+file]));
+    for(const file of ['plugin.json','isolated.ts',...(calendar?['operations.ts']:[])]) writeFileSync(join(dir,file),execFileSync('git',['show',to+':'+path+'/'+file]));
     const manifest=JSON.parse(readFileSync(join(dir,'plugin.json')));
     const target={...source,path,commit:to};
     const pkg=isolatedPackage(dir,manifest,target);
