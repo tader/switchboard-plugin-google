@@ -34,3 +34,24 @@ for (const [product, origin, path, scope] of [
     { scope: prefix },
   ]);
 });
+
+test('Keep delegates one scope at a time without giving plugin code the private key',async()=>{
+  const dir=new URL('../plugins/google-keep/',import.meta.url);
+  const manifest=JSON.parse(readFileSync(new URL('plugin.json',dir),'utf8'));
+  const {default:describe}=await import(new URL(manifest.main,dir).href);
+  assert.deepEqual(describe({}, {action:'describe'}),{name:'Google Keep'});
+  assert.throws(()=>describe({}, {action:'request'}));
+  assert.equal(manifest.dependencies,undefined);
+  const [grant]=manifest.permissions.required;
+  assert.equal(manifest.permissions.required.length,1);
+  assert.equal(grant.type,'network.http');
+  assert.equal(grant.rules.length,1);
+  const [rule]=grant.rules;
+  assert.equal(rule.origin,'https://keep.googleapis.com');
+  assert.equal(rule.path,'/v1');
+  assert.deepEqual(rule.methods,['GET','POST','DELETE']);
+  assert.deepEqual(rule.hostApi.serviceAccount,{
+    tokenUrl:'https://oauth2.googleapis.com/token',
+    access:[{scope:'https://www.googleapis.com/auth/keep.readonly',readOnly:true},{scope:'https://www.googleapis.com/auth/keep'}],
+  });
+});
