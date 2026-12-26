@@ -1,5 +1,16 @@
 # Changelog
 
+## [2.0.0](https://github.com/tader/switchboard-plugin-google/compare/google-drive-v1.2.0...google-drive-v2.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* isolate API access and OAuth settings per service ([#14](https://github.com/tader/switchboard-plugin-google/issues/14))
+
+### Features
+
+* isolate API access and OAuth settings per service ([#14](https://github.com/tader/switchboard-plugin-google/issues/14)) ([48ddd01](https://github.com/tader/switchboard-plugin-google/commit/48ddd01851880313cdc7fe109d2d26448c2f7a95))
+
 ## [1.2.0](https://github.com/tader/switchboard-plugin-google/compare/google-drive-v1.1.0...google-drive-v1.2.0) (2026-11-26)
 
 
