@@ -1,3 +1,4 @@
+import './deny-network.mjs';
 // Offline only. Run at the repository root with the release tags and SWITCHBOARD_CORE available.
 import {execFileSync} from 'node:child_process';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
