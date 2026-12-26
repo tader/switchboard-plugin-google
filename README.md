@@ -18,11 +18,11 @@ Open **Plugins → Community** to install individual plugins. Alternatively inst
 | Google Sheets | `plugins/google-sheets` |
 | Google Keep | `plugins/google-keep` |
 
-Each plugin retains its own ID and version. Shared helpers are resolved through plugin dependencies.
+For isolated Docs, Drive or Sheets, install just the individual plugin on Switchboard 0.26.0 or later. Each uses its own OAuth client settings and connection. Other plugins in this repository still require separate review.
 
 ## Existing installations
 
-Install this repository before upgrading a Switchboard instance that bundles `google`. The plugin ID, service IDs, authentication methods, settings and persistent data paths are preserved. Installed plugins replace the built-in copy. Existing connections and saved calls continue to work; keep the instance data directory and encryption key.
+When upgrading Docs, Drive or Sheets, register the Switchboard callback URL with your web client and save the client ID and secret in each plugin. Create replacement connections and update saved calls. Review any existing shared credentials before revoking them, as other connections may still use them.
 
 ## Setup guides
 
@@ -40,9 +40,7 @@ Release-please opens version and changelog pull requests from Conventional Commi
 
 ## Reusable OAuth credentials
 
-With Switchboard's reusable-credentials support and the updated OAuth helper, named Drive, Calendar, Docs, Sheets, and Gmail connections can use one Google authorization. Shared credentials retain granted scopes and refresh centrally. Additional APIs request explicit additional consent; signing in as another account does not replace the shared account.
-
-Request policies preserve each connection's resource and access boundaries, including APIs on the same hostname. Read-only shared connections permit GET/HEAD requests; create a private authorization for read operations requiring POST. Drive's file-only mode cannot reuse a grant containing broader Drive scopes. Gmail's send and modify modes retain their narrower permissions. Generic wildcard Google APIs and service-account connections remain independent until they have an appropriate reusable-credential contract.
+The isolated Docs, Drive and Sheets plugins require independent OAuth sign-in. Choose a separate access level when creating each connection. Read-only connections support GET. For file operations use a Drive connection. These plugins do not capture Activity response previews.
 
 ## Activity response previews
 
@@ -54,11 +52,10 @@ connection, subject to the server's activity preview retention setting.
 | --- | --- | --- |
 | Gmail | `https://gmail.googleapis.com/gmail/v1/users/me/labels/INBOX` | `type` |
 | Google Calendar | `https://www.googleapis.com/calendar/v3/colors` | `updated` |
-| Google Drive, Google APIs, Google Docs, Google Sheets | `https://www.googleapis.com/drive/v3/files` | `kind`, when present |
+| Google APIs | `https://www.googleapis.com/drive/v3/files` | `kind`, when present |
 
 Drive calls still require existing Drive permissions. With Google APIs, choose
-a suitable Drive scope. With Google Docs or Sheets, use the existing Drive-enabled
-access option. Drive file lists, pagination tokens, document and spreadsheet
+a suitable Drive scope. Drive file lists, pagination tokens, document and spreadsheet
 contents, Google Keep responses, and delegated service-account calls are outside
 preview coverage.
 
