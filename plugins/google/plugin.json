@@ -1,7 +1,7 @@
 {
   "id": "google",
   "name": "Google",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Use Google APIs with administrator-approved profiles, OAuth or a delegated service account.",
   "icon": "icon.svg",
   "main": "index.ts",
@@ -14,18 +14,34 @@
           {
             "origin": "https://www.googleapis.com",
             "path": "/",
-            "methods": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
+            "methods": [
+              "GET",
+              "HEAD",
+              "POST",
+              "PUT",
+              "PATCH",
+              "DELETE"
+            ],
             "hostApi": {
-              "profiles": { "domain": "googleapis.com", "serviceAccounts": true },
+              "profiles": {
+                "domain": "googleapis.com",
+                "serviceAccounts": true
+              },
               "identityOrigin": "https://openidconnect.googleapis.com",
               "identityPath": "/v1/userinfo",
-              "preview": { "path": "/drive/v3/files", "field": "kind", "limit": 32 },
+              "preview": {
+                "path": "/drive/v3/files",
+                "field": "kind",
+                "limit": 32
+              },
               "signIn": {
                 "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
                 "tokenUrl": "https://oauth2.googleapis.com/token",
                 "confidential": true,
                 "offlineConsent": true,
-                "scopes": ["openid"]
+                "scopes": [
+                  "openid"
+                ]
               }
             }
           }
