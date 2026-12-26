@@ -64,7 +64,7 @@ Switchboard stores the key encrypted and never shows it again. Repeat step 6 to 
 
 ## Upgrade existing connections
 
-Back up your Switchboard instance and secret key first. During installation verify the approved API path `https://keep.googleapis.com/v1` and the token endpoint `https://oauth2.googleapis.com/token`. Switchboard signs the assertion locally. The plugin cannot read your key.
+Back up your Switchboard instance and secret key first. Upgrade Switchboard to 0.27.0 or later before updating Google Keep. During installation verify the approved API path `https://keep.googleapis.com/v1` and the token endpoint `https://oauth2.googleapis.com/token`. Switchboard signs the assertion locally. The plugin cannot read your key.
 
 Keep existing connections until your administrator has reviewed the offline migration for service accounts. Match each previous access level to the same scope. After restarting, verify that listing notes works for the expected user. If the key specifies a different token endpoint, stop and check its origin.
 
