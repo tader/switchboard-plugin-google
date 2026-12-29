@@ -3,55 +3,11 @@
   "name": "Google Drive",
   "version": "2.0.0",
   "description": "Files and folders in Google Drive.",
+  "dependencies": [
+    "google"
+  ],
   "icon": "icon.svg",
-  "main": "isolated.ts",
-  "permissions": {
-    "version": 1,
-    "required": [
-      {
-        "type": "network.http",
-        "rules": [
-          {
-            "origin": "https://www.googleapis.com",
-            "path": "/drive/v3",
-            "methods": [
-              "GET",
-              "POST",
-              "PATCH",
-              "DELETE"
-            ],
-            "hostApi": {
-              "identityOrigin": "https://openidconnect.googleapis.com",
-              "identityPath": "/v1/userinfo",
-              "reference": {
-                "url": "https://api.apis.guru/v2/specs/googleapis.com/drive/v3/openapi.json",
-                "format": "json"
-              },
-              "signIn": {
-                "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
-                "tokenUrl": "https://oauth2.googleapis.com/token",
-                "confidential": true,
-                "offlineConsent": true,
-                "scopes": [
-                  "openid"
-                ],
-                "access": [
-                  {
-                    "scope": "https://www.googleapis.com/auth/drive.readonly",
-                    "readOnly": true
-                  },
-                  {
-                    "scope": "https://www.googleapis.com/auth/drive.file"
-                  },
-                  {
-                    "scope": "https://www.googleapis.com/auth/drive"
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      }
-    ]
+  "dependencyVersions": {
+    "google": "^3.0.0"
   }
 }

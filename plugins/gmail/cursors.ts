@@ -1,16 +1,16 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
+  createHmac,
   randomBytes,
   randomUUID,
+  timingSafeEqual,
 } from "node:crypto";
 import { fail } from "./mime.ts";
-import { SignedCursors } from "./signed-cursors.ts";
-export class Cursors extends SignedCursors {
+export class Cursors {
   root: string;
   pending?: Promise<Buffer>;
   constructor(root: string) {
-    super();
     this.root = root;
   }
   async key() {
@@ -52,5 +52,49 @@ export class Cursors extends SignedCursors {
       if (saved.length !== 32) fail("cursor_key_invalid", 503);
       return saved;
     })());
+  }
+  async encode(binding: unknown, token: string) {
+    const key = await this.key();
+    const scope = createHmac("sha256", key)
+      .update(JSON.stringify(binding))
+      .digest("base64url");
+    const payload = Buffer.from(JSON.stringify([scope, token])).toString(
+      "base64url",
+    );
+    return (
+      payload +
+      "." +
+      createHmac("sha256", key).update(payload).digest("base64url")
+    );
+  }
+  async decode(binding: unknown, cursor?: unknown) {
+    if (cursor === undefined) return undefined;
+    const key = await this.key();
+    try {
+      if (typeof cursor !== "string" || cursor.length > 65000) throw Error();
+      const [payload, mac, extra] = cursor.split(".");
+      const expected = createHmac("sha256", key).update(payload).digest(),
+        actual = Buffer.from(mac, "base64url");
+      if (
+        extra !== undefined ||
+        actual.length !== expected.length ||
+        !timingSafeEqual(actual, expected)
+      )
+        throw Error();
+      const [scope, token] = JSON.parse(
+        Buffer.from(payload, "base64url").toString(),
+      );
+      if (
+        scope !==
+          createHmac("sha256", key)
+            .update(JSON.stringify(binding))
+            .digest("base64url") ||
+        typeof token !== "string"
+      )
+        throw Error();
+      return token;
+    } catch {
+      return fail("invalid_cursor", 409);
+    }
   }
 }

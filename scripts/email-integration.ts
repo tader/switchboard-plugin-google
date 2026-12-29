@@ -5,8 +5,7 @@ import path from "node:path";
 import assert from "node:assert/strict";
 import { pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
-import { operationsFor } from "../plugins/gmail/contracts.ts";
-import { Cursors } from "../plugins/gmail/cursors.ts";
+import setup from "../plugins/gmail/index.ts";
 import { allowGoogleRequest } from "../plugins/google/sharing-policy.ts";
 const root = process.env.SWITCHBOARD_ROOT;
 assert(root, "Set SWITCHBOARD_ROOT");
@@ -72,26 +71,29 @@ globalThis.fetch = async (input, init) => {
     });
   throw Error("Unexpected offline provider route: " + url.pathname);
 };
-const service = {
-  id: "gmail", name: "Gmail", baseUrl: "https://gmail.googleapis.com",
-  allowedHosts: ["gmail.googleapis.com", "www.googleapis.com"],
-  contracts: operationsFor(new Cursors(temp)),
-  authMethods: [
-    {
-      id: "fixture",
-      name: "Fixture",
-      async authorize(req: any, conn: any) {
-        if (expired)
-          throw Object.assign(Error("renew credentials"), {
-            reauthenticationRequired: true,
-          });
-        if (!allowGoogleRequest("gmail", req, conn))
-          throw Object.assign(Error("denied"), { status: 403 });
-        req.headers.set("authorization", "Bearer offline-fixture");
-      },
-    },
-  ],
-};
+const service = setup({
+  dataDir: temp,
+  require: () => ({
+    googleService: (options: any) => ({
+      ...options,
+      authMethods: [
+        {
+          id: "fixture",
+          name: "Fixture",
+          async authorize(req: any, conn: any) {
+            if (expired)
+              throw Object.assign(Error("renew credentials"), {
+                reauthenticationRequired: true,
+              });
+            if (!allowGoogleRequest("gmail", req, conn))
+              throw Object.assign(Error("denied"), { status: 403 });
+            req.headers.set("authorization", "Bearer offline-fixture");
+          },
+        },
+      ],
+    }),
+  }),
+} as any).services[0];
 (await load("server/contracts/model.ts")).validateDefinition(service.contracts);
 plugins.services.set("gmail", { pluginId: "gmail", service });
 assert.equal(

@@ -6,9 +6,8 @@ import type {
   ContractDefinition,
   EmailMessage,
 } from "./types/api.d.ts";
-import { Buffer } from "node:buffer";
 import { emailOperations } from "./email-schema.ts";
-import type { SignedCursors } from "./signed-cursors.ts";
+import { Cursors } from "./cursors.ts";
 import {
   addresses,
   compose,
@@ -202,10 +201,9 @@ export function project(raw: any): EmailMessage {
     hasAttachments: unavailable ? null : attachments,
   };
 }
-export function operationsFor(
-  cursors: SignedCursors,
-): ContractDefinition {
-  const operations: ContractDefinition["operations"] = {};
+export function createContracts(dataDir: string): ContractDefinition {
+  const cursors = new Cursors(dataDir),
+    operations: ContractDefinition["operations"] = {};
   const group = (name: string) =>
     name.endsWith(".list") || name.endsWith(".get")
       ? "read"
