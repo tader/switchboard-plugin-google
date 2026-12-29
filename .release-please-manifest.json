@@ -1,9 +1,9 @@
 {
-  "plugins/google-docs": "2.0.0",
-  "plugins/google": "2.0.0",
-  "plugins/google-keep": "1.3.0",
-  "plugins/google-calendar": "2.0.0",
-  "plugins/google-sheets": "2.0.0",
-  "plugins/google-drive": "2.0.0",
-  "plugins/gmail": "2.0.0"
+  "plugins/google-docs": "3.0.0",
+  "plugins/google": "3.0.0",
+  "plugins/google-keep": "2.0.0",
+  "plugins/google-calendar": "3.0.0",
+  "plugins/google-sheets": "3.0.0",
+  "plugins/google-drive": "3.0.0",
+  "plugins/gmail": "3.0.0"
 }
