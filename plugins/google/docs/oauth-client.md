@@ -1,52 +1,49 @@
 ---
-title: Connecting to Google APIs
+title: Setting up Google sign-in
 order: 0
+dependents: true
+excludeServices: [google-keep]
 ---
 
-# Connecting to Google APIs
+# Setting up Google sign-in
 
-Use the Google plugin for an API that needs its own host, permissions and scopes. An administrator creates profiles and each connection owner chooses one. Each profile allows one HTTPS host under `googleapis.com`, the chosen path and its descendants. No profiles means no access.
+Gmail, Google Calendar, Drive, Docs, Sheets and *Google APIs* connections sign in with an OAuth client from your own Google Cloud project. An administrator sets it up once for everyone, under **Plugins → Google → Settings**. Users can also bring their own client in the connect dialog, under *Advanced*.
 
-## Set up an OAuth client
+## 1. Create a project and turn on the APIs
 
-Enable the API you need in your Google Cloud project. Configure the consent screen and add test users if required. Create a web application OAuth client and register this exact redirect URI.
+1. Open [console.cloud.google.com](https://console.cloud.google.com) and create a project, for example *Switchboard*.
+2. Under **APIs & Services → Library**, enable each API you will use: **Gmail API**, **Google Calendar API**, **Google Drive API**, **Google Docs API**, **Google Sheets API**.
 
-```text
-{{callbackUrl}}
-```
+## 2. Configure the consent screen
 
-For a managed application, enter the client ID and secret in **Plugins → Google → Settings**. Connection owners may instead select the personal OAuth option and enter their own client details. Keep secrets out of the profile list.
+1. Go to **Google Auth Platform** (or **APIs & Services → OAuth consent screen**) and choose **Get started**.
+2. Enter an app name, for example *Switchboard*, and your email address.
+3. Under **Audience**, choose:
+   - **Internal** if everyone uses accounts from your own Google Workspace organization. There is no review and no expiry.
+   - **External** otherwise, for example for personal Gmail accounts. Then add every account that will connect as a **test user**.
 
-## Approve API profiles
+## 3. Create the OAuth client
 
-In **Approved API profiles**, enter a JSON array. For example, this profile allows GET requests to the Drive v3 API.
+1. Go to **Clients** (or **APIs & Services → Credentials**) and choose **Create client**.
+2. Application type: **Web application**.
+3. Under **Authorized redirect URIs**, add:
 
-```json
-[
-  {
-    "kind": "oauth",
-    "origin": "https://www.googleapis.com",
-    "path": "/drive/v3",
-    "methods": ["GET"],
-    "scopes": ["https://www.googleapis.com/auth/drive.readonly"]
-  }
-]
-```
+   ```text
+   {{callbackUrl}}
+   ```
 
-Choose the smallest set of methods and scopes required. A path of `/` includes every path on that host. Queries are permitted. Wildcards, custom ports and local addresses are blocked. To use several API hosts, create separate profiles and connections. An optional `reference` object accepts a public HTTPS `url` without query parameters and a `format` of `json`, `yaml` or `redoc`. Switchboard retrieves it without sending credentials.
+4. Choose **Create**, then copy the **client ID** and **client secret**.
 
-To allow a delegated Google Workspace connection, use `"kind": "service-account"` in the profile. A Workspace administrator must authorize the service account for the selected scopes. The owner chooses the service account profile, enters the user to act as and supplies the JSON key through the secret field. Switchboard stores the key encrypted and signs assertions locally.
+## 4. Enter it in Switchboard
 
-## Connect and test
+Under **Plugins → Google → Settings**, paste the client ID and secret and save. Users can now connect their Google accounts.
 
-In **Connections**, choose Google APIs and select the profile and authentication method you need. OAuth adds `openid` for account verification. Sign-in opens accounts.google.com in the browser. The host checks identity at openidconnect.googleapis.com and exchanges authorization codes, refresh tokens or signed assertions at oauth2.googleapis.com. OAuth sign-in requires the exact approved scopes.
+## Good to know
 
-For the sample profile, try `GET /drive/v3/files`. With activity previews enabled, only the top-level `kind` field, up to 32 UTF-8 bytes, is eligible on a successful query-free OAuth GET to `https://www.googleapis.com/drive/v3/files`.
+> [!IMPORTANT]
+> **Sign-ins expire weekly in testing mode.** For an *External* app in **Testing**, Google lets sign-ins expire after **7 days**, and connections then need **Reconnect**. To avoid this, choose **Publish app** under **Audience**. Google shows an *"unverified app"* warning when signing in, which you can click through (**Advanced → Go to Switchboard**). That is fine for personal use, for up to 100 users. Verification is only needed for wider use.
 
-## Upgrades and troubleshooting
-
-Back up Switchboard before updating. Update the individual Google services before removing the old shared helper. Each isolated service has its own application settings. The previous application can be recovered during a reviewed offline migration when the installed package and encrypted source archive match.
-
-An administrator can retain eligible existing connections by configuring an approved profile with the original scopes and any original reference URL, then performing the offline conversion. If the original connection covered multiple hosts, choose one approved destination for the conversion and create new connections for the others. Configure each relevant API separately. Changing a profile or the managed client ID can require a new connection.
-
-If sign-in fails, check the exact redirect URI, test user access, enabled APIs and previously granted scopes. For delegated access, verify the client ID, subject, delegated scopes and token endpoint. Avoid revoking shared authorizations while another connection still depends on them.
+- **"Access blocked: app has not completed verification":** the account is not a test user (step 2), or the app is still in testing.
+- **`redirect_uri_mismatch`:** the redirect URI in step 3 must be exactly `{{callbackUrl}}`.
+- **"… API has not been used in project …":** enable that API (step 1). It can take a few minutes to apply.
+- **Google Keep** works differently: see [Connecting Google Keep](/docs/google-keep/setup).

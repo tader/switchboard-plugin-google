@@ -3,52 +3,11 @@
   "name": "Google Sheets",
   "version": "2.0.0",
   "description": "Read and write Google Sheets spreadsheets.",
+  "dependencies": [
+    "google"
+  ],
   "icon": "icon.svg",
-  "main": "isolated.ts",
-  "permissions": {
-    "version": 1,
-    "required": [
-      {
-        "type": "network.http",
-        "rules": [
-          {
-            "origin": "https://sheets.googleapis.com",
-            "path": "/v4/spreadsheets",
-            "methods": [
-              "GET",
-              "POST",
-              "PUT"
-            ],
-            "hostApi": {
-              "identityOrigin": "https://openidconnect.googleapis.com",
-              "identityPath": "/v1/userinfo",
-              "reference": {
-                "url": "https://api.apis.guru/v2/specs/googleapis.com/sheets/v4/openapi.json",
-                "format": "json"
-              },
-              "signIn": {
-                "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
-                "tokenUrl": "https://oauth2.googleapis.com/token",
-                "confidential": true,
-                "offlineConsent": true,
-                "scopes": [
-                  "openid"
-                ],
-                "access": [
-                  {
-                    "scope": "https://www.googleapis.com/auth/spreadsheets.readonly",
-                    "readOnly": true
-                  },
-                  {
-                    "scope": "https://www.googleapis.com/auth/spreadsheets"
-                  }
-                ]
-              },
-              "absolutePaths": true
-            }
-          }
-        ]
-      }
-    ]
+  "dependencyVersions": {
+    "google": "^3.0.0"
   }
 }

@@ -3,44 +3,11 @@
   "name": "Google Keep",
   "version": "1.3.0",
   "description": "Notes and lists in Google Keep, for Google Workspace, through a service account with domain-wide delegation.",
+  "dependencies": [
+    "google"
+  ],
   "icon": "icon.svg",
-  "main": "isolated.ts",
-  "permissions": {
-    "version": 1,
-    "required": [
-      {
-        "type": "network.http",
-        "rules": [
-          {
-            "origin": "https://keep.googleapis.com",
-            "path": "/v1",
-            "methods": [
-              "GET",
-              "POST",
-              "DELETE"
-            ],
-            "hostApi": {
-              "absolutePaths": true,
-              "reference": {
-                "url": "https://api.apis.guru/v2/specs/googleapis.com/keep/v1/openapi.json",
-                "format": "json"
-              },
-              "serviceAccount": {
-                "tokenUrl": "https://oauth2.googleapis.com/token",
-                "access": [
-                  {
-                    "scope": "https://www.googleapis.com/auth/keep.readonly",
-                    "readOnly": true
-                  },
-                  {
-                    "scope": "https://www.googleapis.com/auth/keep"
-                  }
-                ]
-              }
-            }
-          }
-        ]
-      }
-    ]
+  "dependencyVersions": {
+    "google": "^3.0.0"
   }
 }
