@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.0.0](https://github.com/tader/switchboard-plugin-google/compare/gmail-v2.0.0...gmail-v3.0.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* restore the classic plugin implementation for the pre-isolation runtime ([#20](https://github.com/tader/switchboard-plugin-google/issues/20))
+
+### Features
+
+* restore the classic plugin implementation for the pre-isolation runtime ([#20](https://github.com/tader/switchboard-plugin-google/issues/20)) ([dda9137](https://github.com/tader/switchboard-plugin-google/commit/dda9137956c2cd6917c46511746add2010ce1823))
+
 ## [2.0.0](https://github.com/tader/switchboard-plugin-google/compare/gmail-v1.4.0...gmail-v2.0.0) (2026-12-26)
 
 
